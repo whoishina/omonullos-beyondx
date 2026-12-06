@@ -97,6 +97,9 @@ export PATH=$TC:$PATH LC_ALL=C ARCH=arm64 CROSS_COMPILE=aarch64-none-linux-gnu-
 
 NAME=${1:?image name}
 shift
+# verification only: the build stamps of release beyondx-v0.2.9 (bxci1)
+export KBUILD_BUILD_USER=runner KBUILD_BUILD_HOST=ip-10-0-142-226 KBUILD_BUILD_VERSION=2
+export KBUILD_BUILD_TIMESTAMP="Thu Nov 19 18:57:40 UTC 2026"
 FALLBACK=		# default per device, below
 DTS_FLAGS=()
 EXTRA=
