@@ -2,7 +2,9 @@
 # build =m): Docker's default bridge network with published ports and
 # outbound NAT, through iptables-nft (Arch's iptables) or the nftables
 # backend. One symbol per line; kernel/test-docker-config.sh checks a .config
-# against this list.
+# against this list. No legacy x_tables (IP_NF_FILTER, IP_NF_NAT...): in 7.1
+# they need NETFILTER_XTABLES_LEGACY, and iptables-nft goes through nf_tables
+# and NFT_COMPAT instead; NFT_FIB* is Docker's nftables "fib daddr type local".
 #
 # Added for beyondx, December 2026.
 VETH
@@ -27,16 +29,10 @@ NFT_CT
 NFT_NAT
 NFT_MASQ
 NFT_COMPAT
+NFT_FIB
+NFT_FIB_INET
+NFT_FIB_IPV4
+NFT_FIB_IPV6
 IP_NF_IPTABLES
-IP_NF_FILTER
-IP_NF_MANGLE
-IP_NF_RAW
-IP_NF_NAT
-IP_NF_TARGET_MASQUERADE
 IP6_NF_IPTABLES
-IP6_NF_FILTER
-IP6_NF_MANGLE
-IP6_NF_RAW
-IP6_NF_NAT
-IP6_NF_TARGET_MASQUERADE
 POSIX_MQUEUE
