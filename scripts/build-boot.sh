@@ -67,6 +67,10 @@
 #                                (kernel/beyondx/bootmenu-bx.c); to add it to
 #                                an image on the phone without rebuilding its
 #                                kernel: scripts/rewrap-boot-bx.sh
+#     --docker                   beyondx: Docker's bridge network, published
+#                                ports and outbound NAT built in
+#                                (kernel/beyondx/docker.syms, checked by
+#                                kernel/test-docker-config.sh)
 #     --root                     beyondx, with --ufs and --pet: no
 #                                zboot.rescue=1; initramfs runs zufs root
 #                                (kernel/beyondx/pre-root.sh) and boots the
@@ -100,7 +104,7 @@ shift
 FALLBACK=		# default per device, below
 DTS_FLAGS=()
 EXTRA=
-UFS=1 ACPM= CPUFREQ= GPU= DECON= WLAN= WLANOPT= BXWLAN= PMDEBUG= USB= MUIC= PET= MEM= SMP= BXUFS= BXROOT= BXMENU= SPLASH= TOUCH= KEYS= GPUOPT= BXGPU= DECONOPT= BXDECON= LOCKUP=
+UFS=1 ACPM= CPUFREQ= GPU= DECON= WLAN= WLANOPT= BXWLAN= PMDEBUG= USB= MUIC= PET= MEM= SMP= BXUFS= BXROOT= BXMENU= SPLASH= TOUCH= KEYS= GPUOPT= BXGPU= DECONOPT= BXDECON= LOCKUP= DOCKER=
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--fallback) FALLBACK=$2; shift ;;
@@ -126,6 +130,7 @@ while [ $# -gt 0 ]; do
 	--keys) KEYS=1 ;;
 	--menu) BXMENU=--menu ;;
 	--splash) SPLASH=1 ;;
+	--docker) DOCKER=1 ;;
 	*) echo "unknown option $1" >&2; exit 2 ;;
 	esac
 	shift
@@ -169,6 +174,7 @@ beyondx)
 	;;
 *) echo "--device starlte|beyondx" >&2; exit 2 ;;
 esac
+[ -n "$DOCKER" ] && [ "$DEVICE" != beyondx ] && { echo "--docker is beyondx only" >&2; exit 2; }
 [ -n "$UFS" ] && DTS_FLAGS+=(--ufs)
 case "$FALLBACK" in
 boot) INFORM3=0x12345670 ;;
@@ -419,6 +425,13 @@ if [ "$DEVICE" = beyondx ]; then
 		cfg --module BRCMFMAC
 		cfg --enable BRCMFMAC_PCIE
 	fi
+	# --docker: bridge, veth, conntrack, NAT and nftables/iptables in the
+	# kernel (BRIDGE is in the disable list above, so this comes after it)
+	if [ -n "$DOCKER" ]; then
+		for sym in $(grep -vE '^\s*(#|$)' "$ROOT/kernel/beyondx/docker.syms"); do
+			cfg --enable "$sym"
+		done
+	fi
 	# 8x16 is a line of dust on 1440x3040
 	cfg --enable FONTS
 	cfg --keep-case --enable FONT_TER16x32	# scripts/config would make it TER16X32
@@ -536,6 +549,9 @@ if [ "$DEVICE" = beyondx ]; then
 fi
 cfg --set-str CMDLINE "$CMDLINE"
 make -s O=$KOUT olddefconfig
+if [ -n "$DOCKER" ]; then
+	sh "$ROOT/kernel/test-docker-config.sh" $KOUT/.config "$ROOT/kernel/beyondx/docker.syms"
+fi
 grep -E '^CONFIG_(CMDLINE|SCSI_UFS_EXYNOS9810|USB_CONFIGFS_NCM|S3C2410_WATCHDOG|PSTORE_RAM|DRM_EXYNOS_BOOTFB|PHY_EXYNOS5_USBDRD|USB_DWC3_GADGET|USB_DWC3_MODE)' $KOUT/.config ||
 	true
 grep -E '^(# )?CONFIG_(S9P_ACPM|ARM_S9P_CPUFREQ|DRM_PANFROST|DRM_S9P_DECON|CPU_FREQ)[ =]' $KOUT/.config || true

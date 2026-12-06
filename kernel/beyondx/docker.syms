@@ -1,0 +1,42 @@
+# Kernel symbols build-boot.sh --docker builds in (=y; this script does not
+# build =m): Docker's default bridge network with published ports and
+# outbound NAT, through iptables-nft (Arch's iptables) or the nftables
+# backend. One symbol per line; kernel/test-docker-config.sh checks a .config
+# against this list.
+#
+# Added for beyondx, December 2026.
+VETH
+BRIDGE
+BRIDGE_NETFILTER
+NETFILTER_ADVANCED
+NF_CONNTRACK
+NF_NAT
+NETFILTER_XTABLES
+NETFILTER_XT_MARK
+NETFILTER_XT_NAT
+NETFILTER_XT_MATCH_ADDRTYPE
+NETFILTER_XT_MATCH_COMMENT
+NETFILTER_XT_MATCH_CONNTRACK
+NETFILTER_XT_MATCH_MULTIPORT
+NETFILTER_XT_TARGET_MASQUERADE
+NF_TABLES
+NF_TABLES_INET
+NF_TABLES_IPV4
+NF_TABLES_IPV6
+NFT_CT
+NFT_NAT
+NFT_MASQ
+NFT_COMPAT
+IP_NF_IPTABLES
+IP_NF_FILTER
+IP_NF_MANGLE
+IP_NF_RAW
+IP_NF_NAT
+IP_NF_TARGET_MASQUERADE
+IP6_NF_IPTABLES
+IP6_NF_FILTER
+IP6_NF_MANGLE
+IP6_NF_RAW
+IP6_NF_NAT
+IP6_NF_TARGET_MASQUERADE
+POSIX_MQUEUE
